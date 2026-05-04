@@ -23,6 +23,23 @@ describe('twkb', function () {
       })
     })
 
+    it('should decode precision=7 point in east Asia longitude range', function () {
+      // POINT(141.961144 35.681234) with precision 7
+      var g = twkb.toGeoJSON(Buffer.from('e100e0b4ecc90ae898a4d402', 'hex'))
+      assert.deepEqual(g, {
+         type: 'FeatureCollection',
+         features: [
+             {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [141.961144, 35.681234]
+                }
+             }
+         ]
+      })
+    })
+
     it('should decode linestring to geojson', function () {
       var g = twkb.toGeoJSON(Buffer.from('02000202020808', 'hex'))
       assert.deepEqual(g, {

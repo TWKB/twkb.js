@@ -6,19 +6,18 @@
 export function readVarInt64 (ta_struct) {
   let cursor = ta_struct.cursor
   let nVal = 0
-  let nShift = 0
+  let multiplier = 1
   let nByte
 
   while (true) {
     nByte = ta_struct.buffer[cursor]
-    if ((nByte & 0x80) === 0) {
-      cursor++
-      ta_struct.cursor = cursor
-      return nVal | (nByte << nShift)
-    }
-    nVal = nVal | (nByte & 0x7f) << nShift
     cursor++
-    nShift += 7
+    nVal += (nByte & 0x7f) * multiplier
+    if ((nByte & 0x80) === 0) {
+      ta_struct.cursor = cursor
+      return nVal
+    }
+    multiplier *= 128
   }
 }
 
@@ -28,7 +27,7 @@ export function readVarSInt64 (ta_struct) {
 }
 
 export function unzigzag (nVal) {
-  if ((nVal & 1) === 0)
-    return nVal >> 1
-  return -(nVal >> 1) - 1
+  if ((nVal % 2) === 0)
+    return nVal / 2
+  return -((nVal + 1) / 2)
 }
